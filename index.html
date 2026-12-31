@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06080a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Aaj · OWAISH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080a; --panel:#0a0d10;
+  --line:rgba(255,255,255,.065); --line2:rgba(255,255,255,.1);
+  --ink:#e9eef1; --mut:#89929a; --dim:#5a636a;
+  --ac:#66e3d6;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+body{min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;left:-20%;right:-20%;top:-30%;height:78vh;z-index:0;pointer-events:none;
+  background:radial-gradient(52% 52% at 32% 12%,rgba(102,227,214,.11),rgba(102,227,214,0) 72%)}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;z-index:2;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 32px)}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.mark{font-family:var(--mono);font-size:9.5px;letter-spacing:.36em;color:var(--mut);text-transform:uppercase}
+.date{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.clock{margin:16px 0 8px;display:flex;align-items:baseline;gap:7px;
+  font-size:clamp(58px,17vw,78px);font-weight:200;letter-spacing:-.045em;line-height:.9;font-variant-numeric:tabular-nums}
+.clock .sec{font-family:var(--mono);font-size:13px;font-weight:300;color:var(--dim);letter-spacing:.05em}
+.status{font-size:13px;color:var(--mut);line-height:1.5;max-width:32ch}
+.status b{color:var(--ink);font-weight:500}
+.warn{margin-top:10px;font-size:11.5px;color:#b79a6a;line-height:1.5}
+
+/* cards */
+.card{position:relative;margin-top:14px;padding:15px 16px 13px;border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(180deg,rgba(255,255,255,.024),rgba(255,255,255,0)),var(--panel);
+  animation:rise .62s cubic-bezier(.2,.7,.2,1) both}
+.card:nth-of-type(1){animation-delay:.04s}
+.card:nth-of-type(2){animation-delay:.1s}
+.card:nth-of-type(3){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:none}}
+.chead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+.cnt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--mut)}
+.empty{font-size:13px;color:var(--dim);line-height:1.55;padding:6px 0 4px}
+
+/* rows */
+.list{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 2px;background:none;border:0;
+  border-top:1px solid rgba(255,255,255,.045);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.list li:first-child .row{border-top:0}
+.row:active{background:rgba(255,255,255,.02)}
+.tick{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.19);
+  display:grid;place-items:center;transition:background .2s,border-color .2s,box-shadow .25s}
+.tick svg{width:11px;height:11px;stroke:#04070a;stroke-width:2.8;fill:none;stroke-linecap:round;stroke-linejoin:round;
+  opacity:0;transform:scale(.55);transition:opacity .2s,transform .2s}
+.row.done .tick{background:var(--ac);border-color:var(--ac);box-shadow:0 0 16px rgba(102,227,214,.32)}
+.row.done .tick svg{opacity:1;transform:scale(1)}
+.t{flex:1;font-size:14.5px;line-height:1.35;transition:color .2s}
+.row.done .t{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(102,227,214,.45)}
+.meta{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+
+/* habits */
+.wk{flex:0 0 auto;display:flex;gap:4px;align-items:center}
+.wk i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.11)}
+.wk i.on{background:var(--ac);opacity:.5}
+.wk i.td.on{opacity:1;box-shadow:0 0 8px rgba(102,227,214,.55)}
+.hname{flex:1;font-size:14.5px;transition:color .2s}
+.row.done .hname{color:var(--dim)}
+.streak{font-family:var(--mono);font-size:9.5px;color:var(--dim);flex:0 0 auto;min-width:16px;text-align:right}
+
+/* gym */
+.gtitle{margin:2px 0 10px;font-size:23px;font-weight:500;letter-spacing:-.025em;line-height:1.15}
+.gtitle em{font-style:normal;color:var(--ac)}
+.gsub{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+.gdot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.16);margin-left:7px;margin-right:7px}
+.grow.done .gdot{background:var(--ac);box-shadow:0 0 10px rgba(102,227,214,.5)}
+.grow{display:flex;align-items:center;width:100%;padding:8px 2px;border-top:1px solid rgba(255,255,255,.04);background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left}
+.gymlist li:first-child .grow{border-top:0}
+.gname{flex:1;font-size:13.5px;color:var(--mut);transition:color .2s}
+.grow.done .gname{color:var(--ink)}
+.gspec{font-family:var(--mono);font-size:9.5px;color:var(--dim);flex:0 0 auto}
+.more{display:block;width:100%;padding:9px 2px 2px;background:none;border:0;border-top:1px solid rgba(255,255,255,.04);
+  color:var(--dim);font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-align:left}
+
+/* water */
+.water{display:flex;align-items:center;gap:10px;margin-top:11px;padding-top:12px;border-top:1px solid rgba(255,255,255,.045)}
+.wlab{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--dim);flex:0 0 auto}
+.pips{display:flex;gap:3px;flex:1}
+.pips i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.09);transition:background .25s,box-shadow .25s}
+.pips i.on{background:var(--ac);box-shadow:0 0 9px rgba(102,227,214,.3)}
+.wval{font-family:var(--mono);font-size:10px;color:var(--mut);flex:0 0 auto}
+.wbtn{flex:0 0 auto;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--mut);
+  border-radius:999px;padding:6px 10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em}
+.wbtn:active{color:var(--ac);border-color:rgba(102,227,214,.4)}
+
+/* add */
+.add{display:flex;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.045)}
+.add input{flex:1;min-width:0;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;
+  padding:11px 12px;color:var(--ink);font-family:var(--sans);font-size:13.5px;outline:none;transition:border-color .2s,background .2s}
+.add input::placeholder{color:var(--dim)}
+.add input:focus{border-color:rgba(102,227,214,.42);background:rgba(102,227,214,.045)}
+.add button{flex:0 0 auto;width:42px;border-radius:12px;border:1px solid rgba(102,227,214,.32);
+  background:rgba(102,227,214,.09);color:var(--ac);font-size:19px;line-height:1;font-weight:300}
+.add button:active{background:rgba(102,227,214,.18)}
+
+/* apps */
+.apps{display:flex;gap:8px;margin-top:18px}
+.apps a{flex:1;text-align:center;padding:12px 0;border:1px solid var(--line);border-radius:14px;
+  background:rgba(255,255,255,.015);color:var(--mut);text-decoration:none;
+  font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase}
+.apps a:active{border-color:rgba(102,227,214,.35);color:var(--ac)}
+@media (prefers-reduced-motion:reduce){
+  .card{animation:none}.tick,.tick svg,.t,.gname,.pips i{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="mark">Owaish</span>
+    <span class="date" id="date">—</span>
+  </div>
+  <div class="clock"><span id="hm">--:--</span><span class="sec" id="ss">00</span></div>
+  <div class="status" id="status">Aaj ka din</div>
+  <div class="warn" id="warn" hidden>Is browser me purane apps ka data nahi mila. Wahi phone aur browser kholo jahan planner, habits aur gym app chalti hain.</div>
+
+  <section class="card" id="planCard">
+    <div class="chead"><span class="lab">Aaj ka plan</span><span class="cnt" id="planCnt"></span></div>
+    <ul class="list" id="planList"></ul>
+    <form class="add" id="addForm" autocomplete="off">
+      <input id="addInput" placeholder="Naya kaam add karo" aria-label="Naya kaam">
+      <button type="submit" aria-label="Add">+</button>
+    </form>
+  </section>
+
+  <section class="card" id="habitCard">
+    <div class="chead"><span class="lab">Habits</span><span class="cnt" id="habitCnt"></span></div>
+    <ul class="list" id="habitList"></ul>
+  </section>
+
+  <section class="card" id="gymCard">
+    <div class="chead"><span class="lab">Gym · aaj</span><span class="cnt" id="gymCnt"></span></div>
+    <div class="gtitle" id="gymTitle">—</div>
+    <ul class="list gymlist" id="exList"></ul>
+    <div class="water" id="waterRow">
+      <span class="wlab">Paani</span>
+      <span class="pips" id="pips"></span>
+      <span class="wval" id="wval">0 L</span>
+      <button class="wbtn" id="wbtn" type="button">+250</button>
+    </div>
+  </section>
+
+  <nav class="apps">
+    <a href="https://owaish11.github.io/planner-app/">Planner</a>
+    <a href="https://owaish11.github.io/habit-app/">Habits</a>
+    <a href="https://owaish11.github.io/ppl-app/">Workout</a>
+  </nav>
+</div>
+<script>
+(function(){
+'use strict';
+var K={plan:'planner.v1',habit:'habit.v1',gym:'owaish_v3'};
+var DAYK=['sun','mon','tue','wed','thu','fri','sat'];
+var DAYN={mon:['Heavy','Legs'],tue:['Heavy','Push'],wed:['Heavy','Pull'],thu:['Hypertrophy','Legs'],fri:['Hypertrophy','Push'],sat:['Hypertrophy','Pull'],sun:['Rest','Day']};
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var $=function(s){return document.querySelector(s)};
+function pad(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function addDays(s,n){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+function today(){return ymd(new Date())}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+function read(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
+function write(k,o){try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
+function num(v){var n=parseFloat(v);return isNaN(n)?0:n}
+
+var plan=null,hab=null,gym=null,showAllEx=false;
+
+/* ---------- clock ---------- */
+function clock(){
+  var d=new Date();
+  $('#hm').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  $('#ss').textContent=pad(d.getSeconds());
+  $('#date').textContent=DOW[d.getDay()]+' · '+d.getDate()+' '+MON[d.getMonth()];
+}
+clock(); setInterval(clock,1000);
+
+/* ---------- plan ---------- */
+function planItems(){
+  var t=today();
+  if(plan&&plan.days&&Array.isArray(plan.days[t]))return plan.days[t];
+  return [];
+}
+function renderPlan(){
+  var items=planItems(), done=0, h=[];
+  items.forEach(function(i){ if(i.done) done++; });
+  $('#planCnt').textContent=items.length?done+' / '+items.length:'';
+  if(!items.length){
+    h.push('<li><div class="empty">Aaj kuch nahi likha. Neeche se add kar do.</div></li>');
+  } else {
+    items.forEach(function(i){
+      var meta='';
+      if(i.target) meta='<span class="meta">'+esc(num(i.count))+' / '+esc(i.target)+'</span>';
+      h.push('<li><button class="row'+(i.done?' done':'')+'" data-act="plan" data-id="'+esc(i.id)+'">'
+        +'<span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+        +'<span class="t">'+esc(i.title)+'</span>'+meta+'</button></li>');
+    });
+  }
+  $('#planList').innerHTML=h.join('');
+}
+
+/* ---------- habits ---------- */
+function streakOf(hb){
+  var t=today(), d=(hb.log&&hb.log[t])?t:addDays(t,-1), n=0;
+  while(hb.log&&hb.log[d]){n++; d=addDays(d,-1); if(n>400)break;}
+  return n;
+}
+function renderHabits(){
+  var list=(hab&&Array.isArray(hab.habits))?hab.habits:[], t=today(), done=0, h=[];
+  list.forEach(function(x){ if(x.log&&x.log[t]) done++; });
+  $('#habitCnt').textContent=list.length?done+' / '+list.length:'';
+  if(!list.length){
+    h.push('<li><div class="empty">Habit app me pehla habit add karo, wo yahan aa jayega.</div></li>');
+  } else {
+    list.forEach(function(x){
+      var wk='', i;
+      for(i=6;i>=0;i--){
+        var d=addDays(t,-i), on=x.log&&x.log[d];
+        wk+='<i class="'+(on?'on':'')+(i===0?' td':'')+'"></i>';
+      }
+      var st=streakOf(x);
+      h.push('<li><button class="row'+(x.log&&x.log[t]?' done':'')+'" data-act="habit" data-id="'+esc(x.id)+'">'
+        +'<span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+        +'<span class="hname">'+esc(x.name)+'</span>'
+        +'<span class="streak">'+(st>1?st:'')+'</span>'
+        +'<span class="wk">'+wk+'</span></button></li>');
+    });
+  }
+  $('#habitList').innerHTML=h.join('');
+}
+
+/* ---------- gym ---------- */
+function gymDay(){
+  var d=new Date();
+  return DAYK[d.getDay()];
+}
+function gymLog(){
+  var t=today();
+  return (gym&&gym.logs&&gym.logs[t])?gym.logs[t]:null;
+}
+function exDone(name){
+  var L=gymLog(); if(!L||!L.ex)return false;
+  var sets=L.ex[name]; if(!Array.isArray(sets))return false;
+  return sets.some(function(s){return s&&s.done});
+}
+function renderGym(){
+  var key=gymDay(), nm=DAYN[key]||['',''];
+  var planEx=(gym&&gym.plan&&Array.isArray(gym.plan[key]))?gym.plan[key]:[];
+  var t=today();
+  $('#gymTitle').innerHTML=esc(nm[0])+' <em>'+esc(nm[1])+'</em>';
+  var doneN=0;
+  planEx.forEach(function(e){ if(exDone(e.n)) doneN++; });
+  $('#gymCnt').textContent=planEx.length?doneN+' / '+planEx.length:'';
+  var h=[];
+  if(!planEx.length){
+    h.push('<li><div class="empty">Aaj rest day hai. Gym app me plan check kar lo.</div></li>');
+  } else {
+    var shown=showAllEx?planEx:planEx.slice(0,5);
+    shown.forEach(function(e){
+      var spec=esc(e.sets)+' × '+(e.lo===e.hi?esc(e.lo):esc(e.lo)+'-'+esc(e.hi))+(e.unit==='sec'?'s':'');
+      h.push('<li><button class="grow'+(exDone(e.n)?' done':'')+'" data-act="ex" data-name="'+esc(e.n)+'">'
+        +'<span class="gdot"></span><span class="gname">'+esc(e.n)+'</span>'
+        +'<span class="gspec">'+spec+'</span></button></li>');
+    });
+    if(planEx.length>5){
+      h.push('<button class="more" data-act="more">'+(showAllEx?'Kam dikhao':('+ '+(planEx.length-5)+' aur' ))+'</button>');
+    }
+  }
+  $('#exList').innerHTML=h.join('');
+
+  var goal=num(gym&&gym.set&&gym.set.water)||3000;
+  var ml=(gym&&gym.water&&num(gym.water[t]))||0;
+  var pips='', n=8;
+  for(var i=0;i<n;i++){
+    var on=ml>=(goal/n)*(i+1)-1;
+    pips+='<i class="'+(on?'on':'')+'"></i>';
+  }
+  $('#pips').innerHTML=pips;
+  $('#wval').textContent=(ml/1000).toFixed(1)+' / '+(goal/1000).toFixed(1)+' L';
+}
+
+/* ---------- status ---------- */
+function status(){
+  var parts=[];
+  var key=gymDay(), nm=DAYN[key]||['',''];
+  if(nm[0]&&key!=='sun') parts.push('<b>'+esc(nm[0]+' '+nm[1])+'</b>');
+  var pi=planItems(), pd=pi.filter(function(i){return i.done}).length;
+  if(pi.length) parts.push((pi.length-pd)+' kaam baaki');
+  var hl=(hab&&Array.isArray(hab.habits))?hab.habits:[], hd=hl.filter(function(x){return x.log&&x.log[today()]}).length;
+  if(hl.length) parts.push(hd+'/'+hl.length+' habits');
+  $('#status').innerHTML=parts.length?parts.join(' · '):'Aaj ka din';
+  var empty=!plan&&!hab&&!gym;
+  $('#warn').hidden=!empty;
+}
+
+/* ---------- actions ---------- */
+function togglePlan(id){
+  var t=today();
+  if(!plan||!plan.days||!Array.isArray(plan.days[t]))return;
+  var it=plan.days[t].filter(function(x){return x.id===id})[0];
+  if(!it)return;
+  it.done=!it.done;
+  write(K.plan,plan);
+  renderPlan(); status();
+}
+function toggleHabit(id){
+  if(!hab||!Array.isArray(hab.habits))return;
+  var x=hab.habits.filter(function(y){return y.id===id})[0];
+  if(!x)return;
+  var t=today();
+  if(!x.log||typeof x.log!=='object')x.log={};
+  if(x.log[t])delete x.log[t]; else x.log[t]=1;
+  write(K.habit,hab);
+  renderHabits(); status();
+}
+function addTask(title){
+  title=String(title||'').trim();
+  if(!title)return;
+  if(!plan)plan={version:1,theme:'dark',days:{},goals:[],expenses:[],books:[],logs:{}};
+  if(!plan.days||typeof plan.days!=='object')plan.days={};
+  var t=today();
+  if(!Array.isArray(plan.days[t]))plan.days[t]=[];
+  plan.days[t].push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title,done:false});
+  write(K.plan,plan);
+  renderPlan(); status();
+}
+function addWater(){
+  if(!gym)return;
+  if(!gym.water||typeof gym.water!=='object')gym.water={};
+  var t=today();
+  gym.water[t]=num(gym.water[t])+250;
+  write(K.gym,gym);
+  renderGym();
+}
+
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest?ev.target.closest('[data-act]'):null;
+  if(!el)return;
+  var a=el.getAttribute('data-act');
+  if(a==='plan'){ev.preventDefault();togglePlan(el.getAttribute('data-id'))}
+  else if(a==='habit'){ev.preventDefault();toggleHabit(el.getAttribute('data-id'))}
+  else if(a==='more'){ev.preventDefault();showAllEx=!showAllEx;renderGym()}
+});
+$('#addForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var inp=$('#addInput');
+  addTask(inp.value);
+  inp.value='';
+});
+$('#wbtn').addEventListener('click',addWater);
+
+/* ---------- load ---------- */
+function load(){
+  plan=read(K.plan); hab=read(K.habit); gym=read(K.gym);
+  renderPlan(); renderHabits(); renderGym(); status();
+}
+load();
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+window.addEventListener('focus',function(){ load(); });
+})();
+</script>
+</body>
+</html>
