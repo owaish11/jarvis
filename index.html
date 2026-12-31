@@ -119,6 +119,50 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
   background:rgba(255,255,255,.015);color:var(--mut);text-decoration:none;
   font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase}
 .apps a:active{border-color:rgba(102,227,214,.35);color:var(--ac)}
+
+/* habit view toggle */
+.chead-r{display:flex;align-items:center;gap:10px}
+.hvbtn{border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--mut);
+  border-radius:999px;padding:4px 10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase}
+.hvbtn:active{color:var(--ac);border-color:rgba(102,227,214,.4)}
+
+/* habit rings */
+.rings{display:none;grid-template-columns:repeat(3,1fr);gap:14px 4px;padding:8px 0 6px}
+.card.view-rings .rings{display:grid}
+.card.view-rings #habitList{display:none}
+.ring{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:inherit;
+  font:inherit;padding:0;cursor:pointer}
+.rwrap{position:relative;width:100%;max-width:82px;aspect-ratio:1}
+.rwrap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rbg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:5}
+.rfg{fill:none;stroke:var(--ac);stroke-width:5;stroke-linecap:round;
+  transform:rotate(-90deg);transform-origin:50% 50%;transform-box:fill-box;
+  transition:stroke-dashoffset .6s cubic-bezier(.2,.7,.2,1),stroke-opacity .3s}
+.ring:not(.on) .rfg{stroke-opacity:.55}
+.rnum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;font-family:var(--mono);font-size:16px;line-height:1;color:var(--ink);letter-spacing:-.02em}
+.rnum em{font-style:normal;font-size:7.5px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+.rname{font-size:11px;line-height:1.25;color:var(--mut);text-align:center;max-width:96px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ring.on .rname{color:var(--ink)}
+
+/* vision board */
+.boardBtn{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  background:#0b0f12;line-height:0;cursor:pointer}
+.boardBtn img{display:block;width:100%;height:auto}
+.boardBtn:active{opacity:.92}
+.lb{position:fixed;inset:0;z-index:60;background:#04060a;display:flex;flex-direction:column;
+  animation:fade .22s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.lb[hidden]{display:none}
+.lbTop{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}
+.lbLab{font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;color:var(--mut);text-transform:uppercase}
+.lbX{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.04);
+  color:var(--ink);font-size:17px;line-height:1}
+.lbScroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:4px 12px calc(env(safe-area-inset-bottom) + 20px)}
+.lbScroll img{display:block;width:100%;height:auto;margin:0 auto;border-radius:10px;transition:width .25s ease}
+.lbScroll.zoom img{width:240%;max-width:none}
 @media (prefers-reduced-motion:reduce){
   .card{animation:none}.tick,.tick svg,.t,.gname,.pips i{transition:none}
 }
@@ -144,8 +188,9 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
   </section>
 
   <section class="card" id="habitCard">
-    <div class="chead"><span class="lab">Habits</span><span class="cnt" id="habitCnt"></span></div>
+    <div class="chead"><span class="lab">Habits</span><span class="chead-r"><span class="cnt" id="habitCnt"></span><button class="hvbtn" id="hvbtn" type="button">Rings</button></span></div>
     <ul class="list" id="habitList"></ul>
+    <div class="rings" id="ringWrap"></div>
   </section>
 
   <section class="card" id="gymCard">
@@ -160,11 +205,23 @@ body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opac
     </div>
   </section>
 
+  <section class="card" id="boardCard">
+    <div class="chead"><span class="lab">Vision board · 2027</span><span class="cnt">tap</span></div>
+    <button class="boardBtn" id="boardBtn" type="button" aria-label="Vision board kholo">
+      <img src="board-2027-thumb.jpg" width="760" height="1075" alt="2027 vision board" loading="lazy">
+    </button>
+  </section>
+
   <nav class="apps">
     <a href="https://owaish11.github.io/planner-app/">Planner</a>
     <a href="https://owaish11.github.io/habit-app/">Habits</a>
     <a href="https://owaish11.github.io/ppl-app/">Workout</a>
   </nav>
+</div>
+
+<div class="lb" id="lb" hidden>
+  <div class="lbTop"><span class="lbLab">2027</span><button class="lbX" id="lbX" type="button" aria-label="Band karo">×</button></div>
+  <div class="lbScroll" id="lbScroll"><img id="lbImg" alt="2027 vision board"></div>
 </div>
 <script>
 (function(){
@@ -186,6 +243,14 @@ function num(v){var n=parseFloat(v);return isNaN(n)?0:n}
 function lt(ml){var l=ml/1000;var s=(Math.round(l*100)/100).toFixed(2);return s.replace(/\.?0+$/,'')}
 
 var plan=null,hab=null,gym=null,showAllEx=false;
+var UK='jarvis.ui';
+var UI={habitView:'list'};
+function readUI(){
+  try{var r=JSON.parse(localStorage.getItem(UK)||'null');
+    if(r&&typeof r==='object'&&(r.habitView==='rings'||r.habitView==='list'))UI.habitView=r.habitView;
+  }catch(e){}
+}
+function saveUI(){try{localStorage.setItem(UK,JSON.stringify(UI))}catch(e){}}
 
 /* ---------- clock ---------- */
 function clock(){
@@ -248,6 +313,40 @@ function renderHabits(){
     });
   }
   $('#habitList').innerHTML=h.join('');
+  renderRings(list,t);
+}
+
+/* ---------- habit rings ---------- */
+var RING_C=270.18;
+function renderRings(list,t){
+  var h=[], i;
+  if(!list.length){
+    h.push('<div class="empty" style="grid-column:1/-1">Habit app me pehla habit add karo, wo yahan aa jayega.</div>');
+  }
+  list.forEach(function(x){
+    var n=0, i;
+    for(i=0;i<7;i++){ if(x.log&&x.log[addDays(t,-i)]) n++; }
+    var p=Math.max(0,Math.min(1,n/7));
+    var off=RING_C*(1-p);
+    var st=streakOf(x);
+    h.push('<button class="ring'+(x.log&&x.log[t]?' on':'')+'" data-act="habit" data-id="'+esc(x.id)+'" aria-label="'+esc(x.name)+'">'
+      +'<span class="rwrap">'
+        +'<svg viewBox="0 0 100 100" aria-hidden="true">'
+          +'<circle class="rbg" cx="50" cy="50" r="43"/>'
+          +'<circle class="rfg" cx="50" cy="50" r="43" stroke-dasharray="'+RING_C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/>'
+        +'</svg>'
+        +'<span class="rnum">'+st+'<em>din</em></span>'
+      +'</span>'
+      +'<span class="rname">'+esc(x.name)+'</span>'
+    +'</button>');
+  });
+  $('#ringWrap').innerHTML=h.join('');
+}
+function applyHabitView(){
+  var c=$('#habitCard'), b=$('#hvbtn');
+  var rings=UI.habitView==='rings';
+  c.classList.toggle('view-rings',rings);
+  b.textContent=rings?'List':'Rings';
 }
 
 /* ---------- gym ---------- */
@@ -370,12 +469,38 @@ $('#addForm').addEventListener('submit',function(ev){
   inp.value='';
 });
 $('#wbtn').addEventListener('click',addWater);
+$('#hvbtn').addEventListener('click',function(){
+  UI.habitView=(UI.habitView==='rings')?'list':'rings';
+  saveUI();
+  applyHabitView();
+});
+
+/* ---------- vision board ---------- */
+var lbLoaded=false;
+function openBoard(){
+  var lb=$('#lb');
+  if(!lbLoaded){ $('#lbImg').src='board-2027.jpg'; lbLoaded=true; }
+  lb.hidden=false;
+  document.body.style.overflow='hidden';
+}
+function closeBoard(){
+  $('#lb').hidden=true;
+  document.body.style.overflow='';
+}
+$('#boardBtn').addEventListener('click',openBoard);
+$('#lbX').addEventListener('click',closeBoard);
+$('#lbImg').addEventListener('click',function(){ $('#lbScroll').classList.toggle('zoom'); });
+$('#lb').addEventListener('click',function(ev){
+  if(ev.target===$('#lb')||ev.target.closest('.lbTop')) closeBoard();
+});
+document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') closeBoard(); });
 
 /* ---------- load ---------- */
 function load(){
   plan=read(K.plan); hab=read(K.habit); gym=read(K.gym);
-  renderPlan(); renderHabits(); renderGym(); status();
+  renderPlan(); renderHabits(); renderGym(); status(); applyHabitView();
 }
+readUI();
 load();
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
 window.addEventListener('focus',function(){ load(); });
