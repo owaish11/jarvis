@@ -274,7 +274,7 @@ function renderGym(){
   $('#gymCnt').textContent=planEx.length?doneN+' / '+planEx.length:'';
   var h=[];
   if(!planEx.length){
-    h.push('<li><div class="empty">Aaj rest day hai. Gym app me plan check kar lo.</div></li>');
+    h.push('<li><div class="empty">'+(key==='sun'?'Aaj rest day hai.':'Gym app me aaj ka plan nahi mila.')+'</div></li>');
   } else {
     var shown=showAllEx?planEx:planEx.slice(0,5);
     shown.forEach(function(e){
@@ -289,6 +289,7 @@ function renderGym(){
   }
   $('#exList').innerHTML=h.join('');
 
+  $('#waterRow').style.display=gym?'':'none';
   var goal=num(gym&&gym.set&&gym.set.water)||3000;
   var ml=(gym&&gym.water&&num(gym.water[t]))||0;
   var pips='', n=8;
